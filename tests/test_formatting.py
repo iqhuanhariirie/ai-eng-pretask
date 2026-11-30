@@ -32,3 +32,11 @@ def test_long_list_drops_items():
     assert out["items"] == items[: len(out["items"])]  # trailing entries dropped
     assert out["status"] == "ok" and out["message"] == "Shortlist"
     assert len(payload["items"]) == 60
+
+
+def test_description_without_sentence_boundary_is_hard_cut():
+    text = "x" * 3000  # one "sentence": boundary trimming would leave it empty
+    out = fit_budget({"status": "ok", "id": "P-0001", "description": text})
+    assert size(out) == MAX_CHARS
+    assert out["description"] and text.startswith(out["description"])
+    assert out["description_truncated"] is True
