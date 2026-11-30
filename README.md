@@ -17,7 +17,7 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/):
 ```sh
 uv venv --python 3.12
 uv pip install -r requirements.txt
-cp .env.example .env   # then fill in the keys
+cp .env.example .env   # then fill in the keys (PowerShell: Copy-Item .env.example .env)
 ```
 
 `.env` keys:
@@ -56,6 +56,31 @@ PYTHONPATH="src;." .venv/Scripts/python.exe scripts/run_demo.py
 # Rebuild cache/embeddings.json for every product text and eval query (needs OPENAI_API_KEY).
 PYTHONPATH="src;." .venv/Scripts/python.exe scripts/build_embeddings.py
 ```
+
+macOS / Linux (note `:` as the separator and `.venv/bin/python`):
+
+```sh
+.venv/bin/python -m pytest
+PYTHONPATH="src:." .venv/bin/python scripts/run_eval.py
+PYTHONPATH="src:." .venv/bin/python scripts/chat.py --debug
+```
+
+PowerShell (Windows): set the path once per session, then run any script:
+
+```powershell
+$env:PYTHONPATH = "src;."
+.venv\Scripts\python.exe scripts\chat.py --debug
+```
+
+### Try the agent
+
+In `chat.py`, type these in order (`quit` to exit; the shortlist lives in memory and resets on restart):
+
+1. `I need a cable gland pg16`: the tool returns choices; the agent relays them without adding its own question
+2. `the brass one`: the agent calls `get_product_details(P-0018)`
+3. `add 10 FST-HB-M12X50`, then `add 3 FST-HN-M12 and 2 more FST-HB-M12X50`: batch add; quantities merge
+4. `show my shortlist`: P-0001 x 12 plus P-0004 x 3, with the total from `get_shortlist`
+5. `add 0 of FST-HB-M12X50` and `show details for P-9999`: invalid quantity and product not found
 
 The eval is deterministic because it reads query and product vectors from the committed
 `cache/embeddings.json`. Live chat embeds new queries through the API, so scores on weak queries can move
