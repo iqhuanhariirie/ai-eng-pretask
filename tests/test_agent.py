@@ -1,8 +1,10 @@
 """Agent wiring with a scripted fake model: no network."""
 
+import logging
+
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from catalog import CatalogService
 from catalog_agent.agent.agent import build_agent
@@ -59,17 +61,19 @@ async def test_agent_adds_after_search_and_merges(search):
     assert [(i["product_id"], i["quantity"]) for i in state["shortlist"]] == [("P-0001", 5)]
 
 
-async def test_guard_retries_on_invented_id(search):
+async def test_guard_retries_on_invented_id(search, caplog):
     agent, model = make(search, [
         ai(add(1, "P-0004", 1)),  # never searched: guard must reject before the tool runs
         ai(tool_call("search_products", 2, query="FST-HB-M12X50")),
         AIMessage(content="Found it."),
     ])
-    state = await run(agent, "add a hex nut")
+    with caplog.at_level(logging.INFO, logger="catalog_agent.middleware"):
+        state = await run(agent, "add a hex nut")
     assert model.calls == 3  # invented-id call + its retry, then the final answer
     assert not state.get("shortlist")
     names = [c["name"] for m in state["messages"] if isinstance(m, AIMessage) for c in m.tool_calls]
     assert names == ["search_products"]
+    assert any(r.name == "catalog_agent.middleware" and "guard_triggered=True" in r.getMessage() for r in caplog.records)
 
 
 async def test_state_persists_across_turns(search):
@@ -93,3 +97,5 @@ async def test_parallel_searches_in_one_turn(search):
     state = await run(agent, "find both")
     assert state["selected_product"] is not None
     assert {"P-0001", "P-0004"} <= set(state["seen_product_ids"])
+    results = [m.content for m in state["messages"] if isinstance(m, ToolMessage)]
+    assert len(results) == 2 and all('"status": "selected"' in c for c in results)

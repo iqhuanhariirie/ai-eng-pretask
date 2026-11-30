@@ -1,6 +1,7 @@
 """Interactive REPL against DeepSeek. --debug prints tool calls and results."""
 import argparse
 import asyncio
+import logging
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -38,4 +39,7 @@ async def main(debug: bool) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--debug", action="store_true")
-    asyncio.run(main(parser.parse_args().debug))
+    args = parser.parse_args()
+    if args.debug:
+        logging.basicConfig(level=logging.INFO)
+    asyncio.run(main(args.debug))
