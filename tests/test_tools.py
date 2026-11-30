@@ -104,6 +104,16 @@ async def test_search_flags_semantic_unavailable(tools):
     assert payload["semantic"] == "unavailable"
 
 
+async def test_same_name_choices_get_a_detail(tools):
+    _, payload = await search(tools, "brass cable gland pg16")
+    assert payload["status"] == "needs_clarification"
+    by_id = {c["id"]: c for c in payload["choices"]}
+    assert by_id["P-0017"]["detail"] == "Nylon cable gland"
+    assert by_id["P-0018"]["detail"] == "Brass cable gland"
+    names = [c["name"] for c in payload["choices"]]
+    assert all("detail" not in c for c in payload["choices"] if names.count(c["name"]) == 1)
+
+
 # -- get_product_details ----------------------------------------------------
 
 

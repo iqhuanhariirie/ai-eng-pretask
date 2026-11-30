@@ -69,6 +69,10 @@ def build_tools(search: HybridSearch) -> list[BaseTool]:
             else:
                 payload["question"] = f"I found {n} products that could match '{query}'. Which one did you mean?"
             payload["choices"] = [{"n": i, **_summary(s.product)} for i, s in enumerate(outcome.ranked, 1)]
+            names = [c["name"] for c in payload["choices"]]
+            for c, s in zip(payload["choices"], outcome.ranked):
+                if names.count(c["name"]) > 1:  # e.g. two "Cable Gland PG16" rows: nylon vs brass
+                    c["detail"] = re.split(r"[,.;]", s.product["description"], maxsplit=1)[0].strip()[:60]
             update = {"seen_product_ids": [s.product["id"] for s in outcome.ranked]}
         else:
             payload["message"] = f"No products matched '{query}'."
@@ -128,6 +132,7 @@ def build_tools(search: HybridSearch) -> list[BaseTool]:
             def reject(error: str, message: str):
                 rejected.append({"product_id": pid, "error": error, "message": message})
 
+            # shortcut: stock and MAX_QTY checked per request, not against the summed shortlist; upgrade if orders are placed from it
             if not qty.is_integer() or not 1 <= qty <= MAX_QTY:
                 reject("invalid_quantity", f"Quantity must be a whole number from 1 to {MAX_QTY:,}.")
                 continue
