@@ -1,0 +1,12 @@
+langchain==1.0.4
+langgraph==1.0.3
+langgraph-prebuilt==1.0.2
+langgraph-checkpoint==3.0.1
+langchain-core==1.0.7
+langchain-deepseek==1.0.1
+langchain-openai==1.0.3
+openai==2.54.0
+numpy
+python-dotenv
+pytest
+pytest-asyncio
