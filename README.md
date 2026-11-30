@@ -1,0 +1,87 @@
+# Product catalog agent
+
+A LangChain 1.0.4 agent (`create_agent`, DeepSeek chat model) that searches a 63-product catalog, asks for
+clarification when a query is ambiguous, and keeps a shortlist across turns. Search is hybrid: keyword
+matching on name and code plus OpenAI `text-embedding-3-small` similarity, with a cached vector file so the
+eval runs offline.
+
+- Write-up: [WRITEUP.md](WRITEUP.md)
+- Eval results: [results/eval_report.md](results/eval_report.md)
+- Demo transcripts: [demo/](demo/)
+- Kit notes (catalog service, data): [KIT_README.md](KIT_README.md)
+
+## Setup
+
+Python 3.12 and [uv](https://docs.astral.sh/uv/):
+
+```sh
+uv venv --python 3.12
+uv pip install -r requirements.txt
+cp .env.example .env   # then fill in the keys
+```
+
+`.env` keys:
+
+| key | used by |
+|---|---|
+| `DEEPSEEK_API_KEY` | the agent's chat model (`chat.py`, `run_demo.py`) |
+| `OPENAI_API_KEY` | query embeddings at run time, and `build_embeddings.py` |
+
+Tests and the eval need neither key.
+
+The versions in `requirements.txt` are pinned on purpose: `langgraph==1.0.3` with a newer
+`langgraph-prebuilt` fails to import `create_agent` (see WRITEUP.md, section 2).
+
+## Running
+
+Run everything from the repo root with `src` and the repo root on `PYTHONPATH`. On Windows the separator is
+`;` (`PYTHONPATH="src;."`), on POSIX it is `:` (`PYTHONPATH="src:."`). The examples use Windows paths in
+Git Bash; on POSIX use `.venv/bin/python`.
+
+```sh
+# Tests (pytest reads pythonpath from pyproject.toml, no PYTHONPATH needed)
+.venv/Scripts/python.exe -m pytest
+
+# Offline eval: baseline vs "before" vs "after" scoring; no keys, no network.
+# Prints the report and rewrites results/eval_report.md.
+PYTHONPATH="src;." .venv/Scripts/python.exe scripts/run_eval.py
+
+# Interactive chat (needs both keys). --debug prints tool calls and results.
+PYTHONPATH="src;." .venv/Scripts/python.exe scripts/chat.py --debug
+
+# Re-run the three demo scenarios live and rewrite demo/*.md (needs both keys).
+# The transcript headers describe the committed run; re-check them after a re-run.
+PYTHONPATH="src;." .venv/Scripts/python.exe scripts/run_demo.py
+
+# Rebuild cache/embeddings.json for every product text and eval query (needs OPENAI_API_KEY).
+PYTHONPATH="src;." .venv/Scripts/python.exe scripts/build_embeddings.py
+```
+
+The eval is deterministic because it reads query and product vectors from the committed
+`cache/embeddings.json`. Live chat embeds new queries through the API, so scores on weak queries can move
+slightly between calls.
+
+## Modules
+
+| path | what it does |
+|---|---|
+| `catalog/` | the kit's `CatalogService` (unchanged; `tests/test_kit_integrity.py` pins it by SHA-256) |
+| `src/catalog_agent/services/` | `normalize.py` (NFKC, dash folding, compact form), `keyword.py` (name/code keyword leg), `embeddings.py` (cached embedding store), `search.py` (`HybridSearch`, `ScoringConfig`: scoring and the selected / needs_clarification / no_results decision) |
+| `src/catalog_agent/state/` | agent state and reducers: shortlist merge/replace, last-wins `selected_product`, `seen_product_ids` |
+| `src/catalog_agent/tools/` | the four tools (`search_products`, `get_product_details`, `add_to_shortlist`, `get_shortlist`) and `formatting.py` (2,000-char result budget) |
+| `src/catalog_agent/agent/` | `build_agent()`, system prompt, `ShortlistGuardMiddleware` |
+| `scripts/` | eval, chat, demo and embedding-cache scripts |
+| `tests/` | unit, integration and service-characterization tests |
+
+The agent must be run async (`await agent.ainvoke(...)`): `search_products` is an async tool and the
+middleware implements only `awrap_model_call`. State is kept per `thread_id` by an in-memory checkpointer:
+
+```python
+from catalog_agent.agent.agent import build_agent
+
+agent = build_agent()
+state = await agent.ainvoke(
+    {"messages": [("user", "I need a cable gland pg16")]},
+    {"configurable": {"thread_id": "demo"}},
+)
+```
