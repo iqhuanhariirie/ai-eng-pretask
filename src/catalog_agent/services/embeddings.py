@@ -7,7 +7,7 @@ import numpy as np
 from openai import AsyncOpenAI
 
 MODEL = "text-embedding-3-small"
-CACHE_PATH = Path("cache/embeddings.json")
+CACHE_PATH = Path(__file__).resolve().parents[3] / "cache" / "embeddings.json"
 
 
 class EmbeddingUnavailable(RuntimeError):
@@ -35,7 +35,8 @@ class EmbeddingStore:
         )
         # No key means offline mode: cached texts still work, misses raise.
         if client is None and os.environ.get("OPENAI_API_KEY"):
-            client = AsyncOpenAI()
+            # Fail fast so a network stall falls back to keyword search instead of hanging a turn.
+            client = AsyncOpenAI(timeout=10, max_retries=1)
         self.client = client
 
     def get_cached(self, text: str) -> list[float] | None:

@@ -1,5 +1,6 @@
 """Hybrid search: merges keyword and semantic legs (spec 5.4) and decides the outcome."""
 
+import logging
 from dataclasses import dataclass
 from typing import Literal
 
@@ -7,6 +8,8 @@ import openai
 
 from catalog_agent.services.embeddings import EmbeddingStore, EmbeddingUnavailable, cosine, product_text
 from catalog_agent.services.keyword import is_exact, keyword_scores
+
+log = logging.getLogger("catalog_agent.search")
 
 Status = Literal["selected", "needs_clarification", "no_results"]
 
@@ -51,6 +54,10 @@ def _top_k(values: dict[str, float], k: int) -> set[str]:
 class HybridSearch:
     def __init__(self, products: list[dict], store: EmbeddingStore, config: ScoringConfig = ScoringConfig()):
         self.products, self.store, self.config = products, store, config
+        missing = [p["id"] for p in products if store.get_cached(product_text(p)) is None]
+        if missing:
+            # Missing vectors silently score S = 0, which skews every ranking; make it visible.
+            log.warning("%d product vector(s) missing from the embedding cache: %s", len(missing), ", ".join(missing[:10]))
 
     async def asearch(self, query: str) -> SearchOutcome:
         try:

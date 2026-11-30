@@ -15,8 +15,10 @@ from catalog_agent.services.embeddings import EmbeddingStore
 from catalog_agent.services.search import HybridSearch, ScoringConfig
 from catalog_agent.tools.tools import build_tools
 
-QUERIES = json.loads(Path("eval/queries.json").read_text(encoding="utf-8"))
-REPORT_PATH = Path("results/eval_report.md")
+ROOT = Path(__file__).resolve().parents[1]
+QUERIES_PATH = ROOT / "eval" / "queries.json"
+REPORT_PATH = ROOT / "results" / "eval_report.md"
+QUERIES = json.loads(QUERIES_PATH.read_text(encoding="utf-8"))
 
 # The one change: t_min 0.35 -> 0.20 ("after" is now the shipped ScoringConfig default).
 # Why, from the before-run failures: 3 of 8 misses (disposable hand protection 0.236,

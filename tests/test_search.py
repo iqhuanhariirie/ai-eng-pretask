@@ -91,3 +91,16 @@ def test_auto_select_requires_margin():
     assert search.decide([_scored(0.95), _scored(0.79)]) == "selected"
     assert search.decide([_scored(0.15)]) == "no_results"
     assert search.decide([]) == "no_results"
+
+
+def test_missing_product_vectors_log_a_warning(fake_store, caplog):
+    store = fake_store({product_text(p): Q for p in ALL if p["id"] != "P-0001"})
+    with caplog.at_level("WARNING", logger="catalog_agent.search"):
+        HybridSearch(ALL, store)
+    assert "1 product vector(s) missing" in caplog.text and "P-0001" in caplog.text
+
+
+def test_complete_vectors_log_nothing(fake_store, caplog):
+    with caplog.at_level("WARNING", logger="catalog_agent.search"):
+        HybridSearch(ALL, fake_store({}, default=Q))
+    assert caplog.text == ""

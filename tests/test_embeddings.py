@@ -60,3 +60,17 @@ def test_suite_runs_offline_even_with_keys_exported():
     # conftest's autouse fixture strips the keys, so no test can build a real client.
     assert "OPENAI_API_KEY" not in os.environ and "DEEPSEEK_API_KEY" not in os.environ
     assert EmbeddingStore(client=None).client is None
+
+
+def test_paths_do_not_depend_on_working_directory():
+    from catalog_agent.services.embeddings import CACHE_PATH
+    from scripts.run_eval import QUERIES_PATH, REPORT_PATH
+
+    assert CACHE_PATH.is_absolute() and CACHE_PATH.exists()
+    assert QUERIES_PATH.is_absolute() and QUERIES_PATH.exists() and REPORT_PATH.is_absolute()
+
+
+def test_live_client_has_short_timeout(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-not-called")
+    client = EmbeddingStore().client
+    assert client.timeout == 10 and client.max_retries == 1
