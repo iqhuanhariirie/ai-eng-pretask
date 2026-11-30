@@ -107,7 +107,8 @@ It does not catch everything:
 
 I would add a reranker (a cheap LLM call choosing among the top candidates) only when the margin is low, aimed at jargon that embeddings miss (elcb = RCCB, dynabolt = anchor bolt). I would
 measure it as a separate eval run against a held-out query set, since the current 20 queries already shaped
-the threshold.
+the threshold. Combining `t_min` 0.20 with `s_ceil` 0.80 scores 16/20 offline; that is the next
+thing to validate on held-out queries.
 
 ## What I dropped to fit 2,000 chars
 
