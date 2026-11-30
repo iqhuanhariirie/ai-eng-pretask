@@ -1,20 +1,30 @@
 # Eval report
 
 20 queries from `eval/queries.json`; top-1 = selected product, else first clarification choice, else none (a miss).
+Rank-only top-1 = the highest-ranked product regardless of status, so no_results still counts if the ranking was right.
 
 ## Change
 
-One parameter: `t_min` 0.35 -> 0.20 (the no_results floor; now the shipped default). In the before run, disposable hand protection, fluorescent worker jacket and spike arrestor for switchboard already ranked the expected product first, but their top scores (0.236, 0.314, 0.347) were under 0.35, so the tool answered no_results. Lowering the floor turns them into clarification lists with the right product as choice 1. Ranking and the auto-select gate (`t_auto`, `margin`) are unchanged, so it cannot add a wrong auto-select. Trade-off: weak queries (e.g. dynabolt, top 0.204) now get a clarification list instead of no_results. Rejected alternatives: `s_ceil` 0.80 (fixes the two saturated near-duplicate ties but loses the three rows above, 14/20) and `w_sem` 0.7 (14/20).
+One parameter: `t_min` 0.35 -> 0.20 (the no_results floor; now the shipped default). Ranking is unchanged: counting the top-ranked id regardless of status, before and after both score 15/20 (rank-only column). The +3 comes only from no longer reporting three correctly ranked queries as no_results: disposable hand protection, fluorescent worker jacket and spike arrestor for switchboard ranked the expected product first, but their top scores (0.236, 0.314, 0.347) were under 0.35. They now get a clarification list with the right product as choice 1. This eval deliberately counts no_results as a miss, because the user gets nothing back. The auto-select gate (`t_auto`, `margin`) is untouched, so the change cannot add a wrong auto-select. Cost: weak and nonsense queries now get a clarification list instead of no_results (dynabolt, top 0.204; in demo 3, 'flux capacitor' got 'Did you mean HRC Fuse 100A (FUS-HRC-100)?'). Formula changes were measured too; see the table below.
 
 Caveat: this change was chosen by looking at the failures on the same 20 queries it is scored on. There is no held-out set, so the 'after' number is optimistic.
 
 ## Totals
 
-| run | top-1 correct | auto-selected | wrong auto-selects | clarification | no_results |
-|---|---|---|---|---|---|
-| baseline (CatalogService.search) | 10/20 | - | - | - | - |
-| before | 12/20 | 6 | 0 | 9 | 5 |
-| after | 15/20 | 6 | 0 | 13 | 1 |
+| run | top-1 correct | rank-only top-1 | auto-selected | wrong auto-selects | clarification | no_results |
+|---|---|---|---|---|---|---|
+| baseline (CatalogService.search) | 10/20 | - | - | - | - | - |
+| before | 12/20 | 15/20 | 6 | 0 | 9 | 5 |
+| after | 15/20 | 15/20 | 6 | 0 | 13 | 1 |
+
+## Formula changes also measured
+
+Each applied to the before config (`t_min` 0.35) instead of the `t_min` change.
+
+| change | top-1 correct | rank-only top-1 | wrong auto-selects |
+|---|---|---|---|
+| `s_ceil` 0.65 -> 0.80 | 14/20 | 16/20 | 0 |
+| `w_sem` 0.60 -> 0.70 | 14/20 | 15/20 | 0 |
 
 ## Failing queries: baseline
 
