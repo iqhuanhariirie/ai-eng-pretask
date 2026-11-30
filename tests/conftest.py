@@ -3,6 +3,15 @@ import pytest
 from catalog_agent.services.embeddings import EmbeddingUnavailable
 
 
+@pytest.fixture(scope="session", autouse=True)
+def no_api_keys():
+    """Strip real keys so no test can build a live client. Session scope so module fixtures see it too."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.delenv("OPENAI_API_KEY", raising=False)
+        mp.delenv("DEEPSEEK_API_KEY", raising=False)
+        yield
+
+
 class FakeStore:
     """Stands in for EmbeddingStore: hand-set vectors per text, no network."""
 

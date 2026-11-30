@@ -33,7 +33,9 @@ def ai(*calls) -> AIMessage:
 
 @pytest.fixture(scope="module")
 def search():
-    return HybridSearch(CatalogService().all_products(), EmbeddingStore(client=None))
+    search = HybridSearch(CatalogService().all_products(), EmbeddingStore(client=None))
+    assert search.store.client is None
+    return search
 
 
 def make(search, script):

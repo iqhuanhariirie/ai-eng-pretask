@@ -18,6 +18,7 @@ OUTPUTS: list[str] = []  # every tool content seen, checked by the budget test a
 def tools():
     # Real cache, no client: eval queries embed offline, anything else falls back to keyword-only.
     search = HybridSearch(CatalogService().all_products(), EmbeddingStore(client=None))
+    assert search.store.client is None
     return {t.name: t for t in build_tools(search)}
 
 

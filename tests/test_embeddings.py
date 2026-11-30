@@ -1,3 +1,4 @@
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -53,3 +54,9 @@ def test_product_text_truncates_description():
 def test_cosine():
     assert cosine([1.0, 0.0], [2.0, 0.0]) == pytest.approx(1.0)
     assert cosine([1.0, 0.0], [0.0, 1.0]) == pytest.approx(0.0)
+
+
+def test_suite_runs_offline_even_with_keys_exported():
+    # conftest's autouse fixture strips the keys, so no test can build a real client.
+    assert "OPENAI_API_KEY" not in os.environ and "DEEPSEEK_API_KEY" not in os.environ
+    assert EmbeddingStore(client=None).client is None
