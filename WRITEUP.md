@@ -25,7 +25,11 @@ The tool auto-selects only if the top score is ≥ 0.80 and leads the second by 
 Semantic gets the larger weight because most eval queries are paraphrases, but codes must still win outright,
 hence the exact bonus. The trade-off I accepted is a conservative auto-select: 6/20 eval queries auto-select and
 none is wrong, so users clarify more often. The low `t_min` can turn nonsense into a weak clarification: in
-demo 3, "flux capacitor" got "Did you mean HRC Fuse 100A (FUS-HRC-100)?" instead of no_results.
+demo 3, "flux capacitor" got "Did you mean HRC Fuse 100A (FUS-HRC-100)?" instead of no_results. A clearer case
+from manual testing: "nintendo switch" offered the two switched sockets. "switch" is a substring of "Switched",
+so K = 0.5; P-0030's meaning score was near zero (S = 0.05), yet it landed in the top 5 of both legs and took
+the +0.10 agree bonus, reaching 0.33, above `t_min`. The model only relayed the tool's choices, as the prompt
+requires, so a different chat model would not have helped; the fix belongs in scoring.
 
 The keyword leg reads names and codes only, so words that appear only in a description ("galvanised",
 "brass") do not help it. Because `s_ceil` saturates, "heavy duty galvanised hex bolt m12" has three products at
@@ -110,7 +114,10 @@ It does not catch everything:
 I would add a reranker (a cheap LLM call choosing among the top candidates) only when the margin is low, aimed at jargon that embeddings miss (elcb = RCCB, dynabolt = anchor bolt). I would
 measure it as a separate eval run against a held-out query set, since the current 20 queries already shaped
 the threshold. Combining `t_min` 0.20 with `s_ceil` 0.80 scores 16/20 offline; that is the next
-thing to validate on held-out queries.
+thing to validate on held-out queries. I would also add queries that should match nothing (ps5, nintendo
+switch, flux capacitor) and report false clarifications per run: today the eval only rewards finding things,
+so it cannot see that failure. The fix to test against it is a relevance guard: the agree bonus only when S is
+meaningful (for example S ≥ 0.2), and a partial keyword match with no semantic support cannot clarify.
 
 ## What I dropped to fit 2,000 chars
 
