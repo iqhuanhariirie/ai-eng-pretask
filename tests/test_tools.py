@@ -172,6 +172,18 @@ def test_add_replace_sends_signal(tools):
     assert result.update["shortlist"]["items"][0]["product_id"] == "P-0001"
 
 
+def test_add_replace_all_rejected_keeps_shortlist(tools):
+    result, payload = add(tools, [{"product_id": "P-9999", "quantity": 1}], seen=["P-0001"], replace=True)
+    assert payload["status"] == "error"
+    assert "shortlist" not in result.update
+
+
+def test_add_replace_empty_clears(tools):
+    result, payload = add(tools, [], seen=[], replace=True)
+    assert payload["status"] == "ok"
+    assert result.update["shortlist"] == {REPLACE_KEY: True, "items": []}
+
+
 @pytest.mark.parametrize(
     "pid,qty,warning",
     [("P-0001", 500, "exceeds_stock"), ("P-0028", 1, "out_of_stock"), ("P-0008", 1, "stock_unknown")],

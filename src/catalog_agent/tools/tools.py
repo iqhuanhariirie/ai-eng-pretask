@@ -160,7 +160,8 @@ def build_tools(search: HybridSearch) -> list[BaseTool]:
         status = "partial" if valid and rejected else "error" if rejected else "ok"
         payload = {"status": status, "added": added, "rejected": rejected, "warnings": warnings}
         update: dict = {"messages": [_message(payload, tool_call_id)]}
-        if replace:
+        # Only an explicit empty request clears; an all-rejected replace must not wipe the list over a typo.
+        if replace and (valid or not items):
             update["shortlist"] = replace_signal(valid)
         elif valid:
             update["shortlist"] = valid
