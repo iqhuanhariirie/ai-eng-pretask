@@ -13,7 +13,7 @@ def size(payload: dict) -> int:
 
 
 def fit_budget(payload: dict, max_chars: int = MAX_CHARS) -> dict:
-    """Trim the description at a sentence boundary, then trailing items, until it fits."""
+    """Trim the description at a sentence boundary, then trailing list entries, until it fits."""
     if size(payload) <= max_chars:
         return payload
     out = dict(payload)
@@ -32,13 +32,14 @@ def fit_budget(payload: dict, max_chars: int = MAX_CHARS) -> dict:
             out["description"] = text
             out["description"] = text[: max(len(text) - (size(out) - max_chars), 0)]
 
-    if size(out) > max_chars and out.get("items"):
-        items = list(out["items"])
-        total = len(items)
-        while items and size(out) > max_chars:
-            items.pop()
-            out["items"] = items
-            out["omitted"] = total - len(items)
+    # Then trailing entries of any list (items, added, rejected, warnings), longest list first.
+    totals = {k: len(v) for k, v in out.items() if isinstance(v, list)}
+    while size(out) > max_chars:
+        key = max((k for k in totals if out[k]), key=lambda k: len(out[k]), default=None)
+        if key is None:
+            break
+        out[key] = out[key][:-1]
+        out["omitted" if key == "items" else f"omitted_{key}"] = totals[key] - len(out[key])
 
     assert size(out) <= max_chars, f"payload still {size(out)} chars after trimming"
     return out

@@ -40,3 +40,13 @@ def test_description_without_sentence_boundary_is_hard_cut():
     assert size(out) == MAX_CHARS
     assert out["description"] and text.startswith(out["description"])
     assert out["description_truncated"] is True
+
+
+def test_every_list_field_is_trimmed():
+    rejected = [{"product_id": f"P-{i:04d}", "error": "invalid_quantity", "message": "Quantity must be a whole number from 1 to 10,000."} for i in range(30)]
+    payload = {"status": "error", "added": [], "rejected": rejected, "warnings": []}
+    out = fit_budget(payload)
+    assert size(out) <= MAX_CHARS
+    assert out["rejected"] == rejected[: len(out["rejected"])]
+    assert len(out["rejected"]) + out["omitted_rejected"] == 30
+    assert out["status"] == "error"

@@ -219,6 +219,21 @@ def test_get_shortlist_empty(tools):
     assert get_shortlist(tools, []) == {"status": "ok", "items": [], "message": "Your shortlist is empty."}
 
 
+def test_add_30_rejected_fits_budget(tools):
+    _, payload = add(tools, [{"product_id": f"P-{i:04d}", "quantity": 0} for i in range(1, 31)], seen=[])
+    assert payload["status"] == "error"
+    assert len(OUTPUTS[-1]) <= MAX_CHARS
+    assert len(payload["rejected"]) + payload.get("omitted_rejected", 0) == 30
+
+
+def test_add_30_valid_fits_budget(tools):
+    ids = [p["id"] for p in CatalogService().all_products()[:30]]
+    _, payload = add(tools, [{"product_id": i, "quantity": 1} for i in ids], seen=ids)
+    assert payload["status"] == "ok"
+    assert len(OUTPUTS[-1]) <= MAX_CHARS
+    assert len(payload["added"]) + payload.get("omitted_added", 0) == 30
+
+
 def test_all_tool_outputs_under_2000():
     # Runs last in this module: covers every payload the tests above produced.
     assert len(OUTPUTS) > 20
