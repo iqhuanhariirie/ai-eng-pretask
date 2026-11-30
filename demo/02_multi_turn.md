@@ -1,6 +1,6 @@
 # State across turns, merged quantities, batch add
 
-Shows shortlist state across turns on one thread. Look for: 'add 5 more of the hex bolts' resolved to P-0001 from conversation context with no new search, and the shortlist reducer merging it into the existing line. The plural turn 'add 3 cable ties and 2 safety helmets' is kept as it ran: 'cable ties' does not hit the keyword exact match (the singular 'cable tie' does), so search returned needs_clarification, the agent relayed it, and nothing was added that turn. The next turn is a code-based batch: one add_to_shortlist call with two items, one of them merging into P-0001. Totals come from get_shortlist, not from the model.
+Shows shortlist state across turns on one thread. Look for: 'add 5 more of the hex bolts' resolved to P-0001 from conversation context with no new search, and the shortlist reducer merging it into the existing line. The plural turn 'add 3 cable ties and 2 safety helmets' is kept as it ran: 'cable ties' does not hit the keyword exact match (the singular 'cable tie' does), so search returned needs_clarification. 'safety helmet' resolved to P-0048 (selected), but the agent held the whole request pending the cable-tie choice: it relayed only the cable-ties question, and nothing was added that turn. The next turn is a code-based batch: one add_to_shortlist call with two items, one of them merging into P-0001. Totals come from get_shortlist, not from the model.
 
 **User:** add 10 FST-HB-M12X50
 

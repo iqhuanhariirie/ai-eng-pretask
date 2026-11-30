@@ -15,6 +15,7 @@ from catalog_agent.agent.agent import build_agent
 
 OUT = Path("demo")
 
+# The header strings describe the committed run in demo/; re-check them against the transcripts after any re-run.
 SCENARIOS = {
     "01_ambiguous": ("Ambiguous search, clarification, selection", (
         "Shows the clarification flow. 'cable gland pg16' matches two products with the same name "
@@ -30,7 +31,9 @@ SCENARIOS = {
         "to P-0001 from conversation context with no new search, and the shortlist reducer merging it into "
         "the existing line. The plural turn 'add 3 cable ties and 2 safety helmets' is kept as it ran: "
         "'cable ties' does not hit the keyword exact match (the singular 'cable tie' does), so search "
-        "returned needs_clarification, the agent relayed it, and nothing was added that turn. The next turn "
+        "returned needs_clarification. 'safety helmet' resolved to P-0048 (selected), but the agent held the whole "
+        "request pending the cable-tie choice: it relayed only the cable-ties question, and nothing was added that "
+        "turn. The next turn "
         "is a code-based batch: one add_to_shortlist call with two items, one of them merging into P-0001. "
         "Totals come from get_shortlist, not from the model."
     ), [
@@ -47,7 +50,8 @@ SCENARIOS = {
         "get_product_details, which marks the id as seen, so neither ShortlistGuardMiddleware nor "
         "not_from_search fired (guard behaviour is covered by tests/test_agent.py). 'flux capacitor' produced "
         "a low-score clarification (HRC Fuse 100A) rather than no_results: t_min was lowered to 0.20 in the "
-        "eval task and live query embeddings vary slightly between calls, so this query sits on the edge."
+        "eval task and this query sits on that edge. A direct search of the same query returned no_results; the "
+        "difference is likely live query embeddings varying slightly between calls."
     ), [
         "add 0 of FST-HB-M12X50",
         "show details for product P-9999",

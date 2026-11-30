@@ -1,6 +1,6 @@
 # Error cases
 
-Shows tool errors turned into plain replies. Error cases shown: invalid_quantity (quantity 0) and product_not_found (P-9999). For 'add 2 of P-0004' the model looked up P-0004 via get_product_details, which marks the id as seen, so neither ShortlistGuardMiddleware nor not_from_search fired (guard behaviour is covered by tests/test_agent.py). 'flux capacitor' produced a low-score clarification (HRC Fuse 100A) rather than no_results: t_min was lowered to 0.20 in the eval task and live query embeddings vary slightly between calls, so this query sits on the edge.
+Shows tool errors turned into plain replies. Error cases shown: invalid_quantity (quantity 0) and product_not_found (P-9999). For 'add 2 of P-0004' the model looked up P-0004 via get_product_details, which marks the id as seen, so neither ShortlistGuardMiddleware nor not_from_search fired (guard behaviour is covered by tests/test_agent.py). 'flux capacitor' produced a low-score clarification (HRC Fuse 100A) rather than no_results: t_min was lowered to 0.20 in the eval task and this query sits on that edge. A direct search of the same query returned no_results; the difference is likely live query embeddings varying slightly between calls.
 
 **User:** add 0 of FST-HB-M12X50
 
