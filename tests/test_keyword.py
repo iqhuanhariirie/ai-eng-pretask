@@ -32,6 +32,12 @@ def test_exact_name_torqmax():
     assert is_exact("TORQMAX", get("P-0043")) == "code"
 
 
+def test_exact_code_compact_equality():
+    assert is_exact("MCB 63A C", get("P-0024")) == "code"
+    assert is_exact("MCB-63A-C", get("P-0024")) == "code"  # stored code uses en-dashes
+    assert is_exact("FSTHBM12X50", get("P-0001")) == "code"
+
+
 def test_exact_none():
     assert is_exact("hex bolt", get("P-0001")) is None
 

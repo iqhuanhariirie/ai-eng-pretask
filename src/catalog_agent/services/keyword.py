@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from catalog_agent.services.normalize import compact, normalize, tokens
+from catalog_agent.services.normalize import compact, tokens
 
 
 def keyword_scores(query: str, products: list[dict]) -> dict[str, float]:
@@ -24,9 +24,9 @@ def keyword_scores(query: str, products: list[dict]) -> dict[str, float]:
 
 
 def is_exact(query: str, product: dict) -> Literal["code", "name", None]:
-    q = normalize(query)
-    if q == normalize(product["code"]):
+    q = compact(query)
+    if q == compact(product["code"]):
         return "code"
-    if q == normalize(product["name"]):
+    if q == compact(product["name"]):
         return "name"
     return None
