@@ -22,7 +22,7 @@ class ScoringConfig:
     s_ceil: float = 0.65
     t_auto: float = 0.80
     margin: float = 0.15
-    t_min: float = 0.35
+    t_min: float = 0.20  # was 0.35; lowered after the eval (scripts/run_eval.py)
     max_choices: int = 5
 
 

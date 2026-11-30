@@ -89,5 +89,5 @@ def test_auto_select_requires_margin():
     search = HybridSearch([], None)
     assert search.decide([_scored(0.95), _scored(0.85)]) == "needs_clarification"
     assert search.decide([_scored(0.95), _scored(0.79)]) == "selected"
-    assert search.decide([_scored(0.30)]) == "no_results"
+    assert search.decide([_scored(0.15)]) == "no_results"
     assert search.decide([]) == "no_results"

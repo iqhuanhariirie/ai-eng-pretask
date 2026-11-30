@@ -78,7 +78,7 @@ async def test_search_clarification_payload(tools):
 
 
 async def test_search_single_candidate_asks_to_confirm(tools):
-    _, payload = await search(tools, "hard hat with vents")
+    _, payload = await search(tools, "fluorescent worker jacket")
     assert payload["status"] == "needs_clarification"
     [choice] = payload["choices"]
     assert payload["question"] == f"Did you mean {choice['name']} ({choice['code']})?"
