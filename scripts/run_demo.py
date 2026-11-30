@@ -45,10 +45,12 @@ SCENARIOS = {
         "show my shortlist",
     ]),
     "03_errors": ("Error cases", (
-        "Shows tool errors turned into plain replies. Error cases shown: invalid_quantity (quantity 0) and "
-        "product_not_found (P-9999). For 'add 2 of P-0004' the model looked up P-0004 via "
-        "get_product_details, which marks the id as seen, so neither ShortlistGuardMiddleware nor "
-        "not_from_search fired (guard behaviour is covered by tests/test_agent.py). 'flux capacitor' produced "
+        "Shows tool errors turned into plain replies. 'add 0' reaches add_to_shortlist, which rejects it with "
+        "invalid_quantity. For 'P-9999' the model searched rather than calling get_product_details, so the "
+        "unknown id surfaces as search no_results, not product_not_found. 'add 2 of P-0004' works because "
+        "search_products treats an exact product id as a direct lookup; the id came from search, so "
+        "ShortlistGuardMiddleware had nothing to block (guard behaviour is covered by tests/test_agent.py). "
+        "'flux capacitor' produced "
         "a low-score clarification (HRC Fuse 100A) rather than no_results: t_min was lowered to 0.20 in the "
         "eval task and this query sits on that edge. A direct search of the same query returned no_results; the "
         "difference is likely live query embeddings varying slightly between calls."

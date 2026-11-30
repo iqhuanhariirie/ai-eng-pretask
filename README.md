@@ -1,6 +1,6 @@
 # Product catalog agent
 
-A LangChain 1.0.4 agent (`create_agent`, DeepSeek chat model) that searches a 63-product catalog, asks for
+A LangChain 1.0.4 agent (`create_agent`, DeepSeek `deepseek-flash` chat model) that searches a 63-product catalog, asks for
 clarification when a query is ambiguous, and keeps a shortlist across turns. Search is hybrid: keyword
 matching on name and code plus OpenAI `text-embedding-3-small` similarity, with a cached vector file so the
 eval runs offline.

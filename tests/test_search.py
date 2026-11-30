@@ -26,6 +26,20 @@ async def test_exact_code_auto_selects(fake_store):
     assert out.ranked[0].exact == "code"
 
 
+@pytest.mark.parametrize("query,pid", [("P-0004", "P-0004"), (" p-0004 ", "P-0004"), ("0090012", "0090012")])
+async def test_exact_product_id_selects_without_embedding(fake_store, query, pid):
+    store = fake_store({}, raise_on_miss=True)  # an id lookup must not need the embedding API
+    out = await HybridSearch(ALL, store).asearch(query)
+    assert out.status == "selected"
+    assert [s.product["id"] for s in out.ranked] == [pid]
+    assert out.ranked[0].exact == "id"
+
+
+async def test_unknown_id_falls_through_to_search(fake_store):
+    out = await HybridSearch(ALL, fake_store({"P-9999": Q}, default=ORTH)).asearch("P-9999")
+    assert out.status == "no_results"
+
+
 async def test_close_scores_need_clarification(fake_store):
     vecs = {"cable gland pg16": Q} | {product_text(BY_ID[i]): Q for i in ("P-0017", "P-0018")}
     out = await HybridSearch(ALL, fake_store(vecs, default=ORTH)).asearch("cable gland pg16")

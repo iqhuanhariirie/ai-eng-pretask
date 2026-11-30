@@ -51,7 +51,7 @@ Shows shortlist state across turns on one thread. Look for: 'add 5 more of the h
 </details>
 
 
-**Agent:** Added 10 × Hex Bolt M12 x 50mm (FST-HB-M12X50) to your shortlist.
+**Agent:** Added to your shortlist: **Hex Bolt M12 x 50mm** (FST-HB-M12X50) — 10 pcs at MYR 1.85 each.
 
 ---
 
@@ -101,7 +101,11 @@ Shows shortlist state across turns on one thread. Look for: 'add 5 more of the h
 </details>
 
 
-**Agent:** Added 5 × PVC Cable 2.5mm (CBL-PVC-25) to your shortlist.
+**Agent:** Added: **PVC Cable 2.5mm** (CBL-PVC-25) — 5 m at MYR 1.75/m.
+
+Your shortlist now has 2 items:
+- Hex Bolt M12 x 50mm — 10 pcs
+- PVC Cable 2.5mm — 5 m
 
 ---
 
@@ -128,8 +132,47 @@ Shows shortlist state across turns on one thread. Look for: 'add 5 more of the h
 
 </details>
 
+- tool call `get_shortlist` `{}`
 
-**Agent:** Added 5 more Hex Bolt M12 x 50mm to your shortlist.
+<details><summary>tool result: get_shortlist</summary>
+
+```json
+{
+  "status": "ok",
+  "items": [
+    {
+      "id": "P-0001",
+      "name": "Hex Bolt M12 x 50mm",
+      "quantity": 15,
+      "uom": "PCS",
+      "unit_price": 1.85,
+      "line_total": 27.75
+    },
+    {
+      "id": "P-0011",
+      "name": "PVC Cable 2.5mm",
+      "quantity": 5,
+      "uom": "MTR",
+      "unit_price": 1.75,
+      "line_total": 8.75
+    }
+  ],
+  "totals": {
+    "MYR": 36.5
+  },
+  "excluded_from_total": []
+}
+```
+
+</details>
+
+
+**Agent:** Done — hex bolts are now 15 pcs (was 10, +5).
+
+Current shortlist:
+- Hex Bolt M12 x 50mm — 15 pcs — MYR 27.75
+- PVC Cable 2.5mm — 5 m — MYR 8.75
+- **Total: MYR 36.50**
 
 ---
 
@@ -220,18 +263,18 @@ Shows shortlist state across turns on one thread. Look for: 'add 5 more of the h
 
 
 **Agent:** I found 5 products that could match 'cable ties'. Which one did you mean?
-
-1. Cable Tie 200mm (CBL-TIE-200) — 0.05 MYR / PCS
-2. Flexible Cable 0.75mm (CBL-FLX-075) — 0.90 MYR / MTR
-3. PVC Cable 2.5mm (CBL-PVC-25) — 1.75 MYR / MTR
-4. Cable Lug 2.5mm (CBL-LUG-25) — 0.22 MYR / PCS
-5. Cable Trunking 25 x 16mm (CBL-TRK-25X16) — 4.50 MYR / MTR
+1. Cable Tie 200mm (CBL-TIE-200) — MYR 0.05/PCS
+2. Flexible Cable 0.75mm (CBL-FLX-075) — MYR 0.90/MTR
+3. PVC Cable 2.5mm (CBL-PVC-25) — MYR 1.75/MTR
+4. Cable Lug 2.5mm (CBL-LUG-25) — MYR 0.22/PCS
+5. Cable Trunking 25 x 16mm (CBL-TRK-25X16) — MYR 4.50/MTR
 
 ---
 
 **User:** add 3 FST-HN-M12 and 2 more FST-HB-M12X50
 
 - tool call `search_products` `{"query": "FST-HN-M12"}`
+- tool call `search_products` `{"query": "FST-HB-M12X50"}`
 
 <details><summary>tool result: search_products</summary>
 
@@ -247,6 +290,27 @@ Shows shortlist state across turns on one thread. Look for: 'add 5 more of the h
     "currency": "MYR",
     "uom": "PCS",
     "score": 1.254
+  }
+}
+```
+
+</details>
+
+
+<details><summary>tool result: search_products</summary>
+
+```json
+{
+  "status": "selected",
+  "query": "FST-HB-M12X50",
+  "product": {
+    "id": "P-0001",
+    "name": "Hex Bolt M12 x 50mm",
+    "code": "FST-HB-M12X50",
+    "price": 1.85,
+    "currency": "MYR",
+    "uom": "PCS",
+    "score": 1.335
   }
 }
 ```
@@ -279,10 +343,60 @@ Shows shortlist state across turns on one thread. Look for: 'add 5 more of the h
 
 </details>
 
+- tool call `get_shortlist` `{}`
 
-**Agent:** Added 3 × Hex Nut M12 (FST-HN-M12) and 2 more Hex Bolt M12 x 50mm to your shortlist.
+<details><summary>tool result: get_shortlist</summary>
 
-Note: the cable ties and safety helmets from your earlier request haven't been added yet — you still need to pick which cable tie you meant (1–5).
+```json
+{
+  "status": "ok",
+  "items": [
+    {
+      "id": "P-0001",
+      "name": "Hex Bolt M12 x 50mm",
+      "quantity": 17,
+      "uom": "PCS",
+      "unit_price": 1.85,
+      "line_total": 31.45
+    },
+    {
+      "id": "P-0011",
+      "name": "PVC Cable 2.5mm",
+      "quantity": 5,
+      "uom": "MTR",
+      "unit_price": 1.75,
+      "line_total": 8.75
+    },
+    {
+      "id": "P-0004",
+      "name": "Hex Nut M12",
+      "quantity": 3,
+      "uom": "PCS",
+      "unit_price": 0.35,
+      "line_total": 1.05
+    }
+  ],
+  "totals": {
+    "MYR": 41.25
+  },
+  "excluded_from_total": []
+}
+```
+
+</details>
+
+
+**Agent:** Added:
+- **Hex Nut M12** (FST-HN-M12) — 3 pcs
+- **Hex Bolt M12 x 50mm** — +2, now 17 pcs
+
+Current shortlist:
+- Hex Bolt M12 x 50mm — 17 pcs — MYR 31.45
+- PVC Cable 2.5mm — 5 m — MYR 8.75
+- Hex Nut M12 — 3 pcs — MYR 1.05
+- **Total: MYR 41.25**
+
+Note: the earlier cable ties item and the safety helmet (Safety Helmet, SFT-HLM-WHT) weren't added yet — the cable ties question is still open. Reply with a number (1–5) to pick the cable tie, or tell me to skip it.
 
 ---
 
@@ -331,17 +445,17 @@ Note: the cable ties and safety helmets from your earlier request haven't been a
 </details>
 
 
-**Agent:** Here's your shortlist:
+**Agent:** Your shortlist:
 
 | Item | Qty | Unit Price | Line Total |
 |---|---|---|---|
-| Hex Bolt M12 x 50mm | 17 PCS | 1.85 MYR | 31.45 MYR |
-| PVC Cable 2.5mm | 5 MTR | 1.75 MYR | 8.75 MYR |
-| Hex Nut M12 | 3 PCS | 0.35 MYR | 1.05 MYR |
+| Hex Bolt M12 x 50mm | 17 PCS | MYR 1.85 | MYR 31.45 |
+| PVC Cable 2.5mm | 5 MTR | MYR 1.75 | MYR 8.75 |
+| Hex Nut M12 | 3 PCS | MYR 0.35 | MYR 1.05 |
 
-**Total: 41.25 MYR**
+**Total: MYR 41.25**
 
-Still pending: the cable ties (need you to pick 1–5) and 2 safety helmets.
+Still pending from earlier: the cable ties (question unanswered) and the 2 safety helmets (Safety Helmet, SFT-HLM-WHT) haven't been added.
 
 ---
 

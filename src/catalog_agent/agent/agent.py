@@ -16,7 +16,7 @@ def build_agent(model: BaseChatModel | None = None, search: HybridSearch | None 
     # EmbeddingStore() builds an AsyncOpenAI client itself when OPENAI_API_KEY is set.
     search = search or HybridSearch(CatalogService().all_products(), EmbeddingStore())
     return create_agent(
-        model or ChatDeepSeek(model="deepseek-chat", temperature=0),
+        model or ChatDeepSeek(model="deepseek-flash", temperature=0),
         tools=build_tools(search),
         system_prompt=SYSTEM_PROMPT,
         middleware=[ShortlistGuardMiddleware()],

@@ -54,12 +54,17 @@ def _top_k(values: dict[str, float], k: int) -> set[str]:
 class HybridSearch:
     def __init__(self, products: list[dict], store: EmbeddingStore, config: ScoringConfig = ScoringConfig()):
         self.products, self.store, self.config = products, store, config
+        self._by_id = {p["id"].lower(): p for p in products}
         missing = [p["id"] for p in products if store.get_cached(product_text(p)) is None]
         if missing:
             # Missing vectors silently score S = 0, which skews every ranking; make it visible.
             log.warning("%d product vector(s) missing from the embedding cache: %s", len(missing), ", ".join(missing[:10]))
 
     async def asearch(self, query: str) -> SearchOutcome:
+        # An exact product id is a primary-key lookup, not a ranking problem.
+        hit = self._by_id.get(query.strip().lower())
+        if hit:
+            return SearchOutcome("selected", [Scored(hit, 1.0, 0.0, 1.0, "id", False)], semantic_available=True)
         try:
             [query_vec] = await self.store.aembed([query])
         except (EmbeddingUnavailable, openai.OpenAIError):

@@ -98,8 +98,10 @@ tool itself rejects unknown ids (`product_not_found`) and real ids that were nev
 `tests/test_agent.py` covers the guard.
 
 It does not catch everything:
-- `get_product_details` marks any real id as seen. In demo 3 the model looked up P-0004 directly and then added
-  it, and neither layer fired.
+- Any real id the model can look up becomes "seen": `get_product_details` marks it, and `search_products`
+  resolves an exact id as a direct lookup. In demo 3 the model searched "P-0004" and then added it, and
+  neither layer fired. That is right when the user typed the id, but a model that guesses a real id and looks
+  it up first gets past both layers.
 - Nothing stops the model mapping "the second one" to the wrong shown id.
 - The guard retries only once. A second invented id is stopped only by the tool check.
 
