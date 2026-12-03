@@ -5,10 +5,15 @@ clarification when a query is ambiguous, and keeps a shortlist across turns. Sea
 matching on name and code plus OpenAI `text-embedding-3-small` similarity, with a cached vector file so the
 eval runs offline.
 
-- Write-up: [WRITEUP.md](WRITEUP.md)
-- Eval results: [results/eval_report.md](results/eval_report.md)
-- Demo transcripts: [demo/](demo/)
-- Kit notes (catalog service, data): [KIT_README.md](KIT_README.md)
+## Where to find the deliverables
+
+- **Write-up:** [WRITEUP.md](WRITEUP.md)
+- **Demo transcripts** (in [demo/](demo/)):
+  1. [Ambiguous search: clarification, then selection](demo/01_ambiguous.md)
+  2. [State across turns: shortlist with merged quantities](demo/02_multi_turn.md)
+  3. [Error cases, handled gracefully](demo/03_errors.md)
+- **Eval results:** [results/eval_report.md](results/eval_report.md)
+- **Kit notes** (catalog service, data): [KIT_README.md](KIT_README.md)
 
 ## Setup
 
